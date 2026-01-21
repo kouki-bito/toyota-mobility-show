@@ -1,0 +1,25 @@
+services:
+  f1tenth_sim:
+    build: .
+    image: f1tenth_sim_img
+    container_name: f1tenth_sim_container
+    # 特権モード: ハードウェアアクセラレーションやデバイスアクセス用
+    privileged: true
+    # ネットワーク設定: ROS 2通信のためにホストのネットワークを使用することを推奨
+    # Windowsの場合は 'host' が効かない場合があるため、ポート指定が必要になることもありますが、
+    # シミュレーション単体ならこれでOKです。
+    network_mode: host 
+    stdin_open: true
+    tty: true
+    volumes:
+      # カレントディレクトリをコンテナ内の /workspace に同期
+      - .:/workspace
+      # Linux/WSL2でのGUI表示用 (X11)
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    environment:
+      # 画面表示先。Windows+WSL2の場合はIP指定が必要な場合があります
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      
